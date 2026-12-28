@@ -66,6 +66,7 @@ export default function App() {
   };
 
   const current = PAGES.find(([id]) => id === page) || PAGES[0];
+  const titleLabel = page === 'account' ? 'الحساب' : current[1];
 
   return (
     <div className="app">
@@ -76,7 +77,7 @@ export default function App() {
         <div className="topbar-title">
           D5 Store
           <small>
-            لوحة التحكم · {current[1]}
+            لوحة التحكم · {titleLabel}
           </small>
         </div>
       </header>
