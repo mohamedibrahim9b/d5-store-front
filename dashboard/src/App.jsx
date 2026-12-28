@@ -27,7 +27,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    const onHash = () => setPage((location.hash || '#overview').slice(1));
+    const onHash = () => { setPage((location.hash || '#overview').slice(1)); window.scrollTo(0, 0); };
     const onUnauthorized = () => setUser(null);
     window.addEventListener('hashchange', onHash);
     window.addEventListener('d5:unauthorized', onUnauthorized);
@@ -61,10 +61,23 @@ export default function App() {
 
   if (user.role === 'agent') return <AgentApp user={user} onLogout={logout} />;
 
+  /* أي تنقّل بين الصفحات يبدأ من أول الصفحة (هو والكونتينرات اللي جواها) */
+  const toTop = () => {
+    try {
+      window.scrollTo(0, 0);
+      if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      document.querySelectorAll('.main, .panel, .drawer, [data-scroll]').forEach((el) => { el.scrollTop = 0; });
+    } catch (e) { /* ignore */ }
+  };
+
   const go = (p) => {
     location.hash = '#' + p;
     setPage(p);
     setDrawerOpen(false);
+    toTop();
+    setTimeout(toTop, 0);
   };
 
   const current = PAGES.find(([id]) => id === page) || PAGES[0];
