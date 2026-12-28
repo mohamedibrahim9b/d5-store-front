@@ -384,6 +384,17 @@
     }
   }
 
+  var STATUS_AR = {
+    new: "جديد",
+    awaiting_confirm: "بانتظار التأكيد",
+    confirmed: "مؤكد",
+    assigned: "مع المندوب",
+    out_for_delivery: "في الطريق",
+    delivered: "تم التسليم",
+    cancelled: "ملغي",
+    returned: "مرتجع"
+  };
+
   var STATUS_COLOR = {
     delivered: "#A8E6A1",
     cancelled: "#FFB1A1",
@@ -429,7 +440,7 @@
           .join("");
         var steps = (o.timeline || [])
           .map(function (t) {
-            return "<li style='padding:4px 0;border-bottom:1px dashed rgba(223,185,124,.18)'>" + fmtDate(t.at) + " — " + esc(t.status) + "</li>";
+            return "<li style='padding:4px 0;border-bottom:1px dashed rgba(223,185,124,.18)'>" + fmtDate(t.at) + " — " + esc(STATUS_AR[t.status] || t.status) + "</li>";
           })
           .join("");
         card.innerHTML =
