@@ -1,0 +1,151 @@
+{
+  "pack_name": "muse_luxury_vault_showroom_pack",
+  "target_platforms": [
+    "Muse 3D",
+    "Babylon.js WebGL (Mobile ~60 FPS)"
+  ],
+  "color_space_and_normals": {
+    "albedo": "sRGB",
+    "normal": "OpenGL (Y+)",
+    "roughness": "Linear grayscale (green channel)",
+    "lightmaps": "UV2 (coordinatesIndex = 1, CLAMP_ADDRESSMODE, useLightmapAsShadowmap = true)"
+  },
+  "environment_ibl": {
+    "file": "12_env_ibl/warm_vault_boutique_env.jpg",
+    "environmentIntensity": 0.92,
+    "toneMapping": "ACES",
+    "exposure": 1.0,
+    "contrast": 1.1
+  },
+  "lighting_calibration": {
+    "note": "Keep floor luminance warm & rich (never washed-out white). Zero real-time ShadowGenerator, zero full-screen GlowLayer.",
+    "hemispheric": {
+      "intensity": 0.56,
+      "diffuse": "#FFF8EC",
+      "groundColor": "#CFC2AE"
+    },
+    "directional": {
+      "intensity": 0.42,
+      "diffuse": "#FFF3DE",
+      "direction": [
+        0.15,
+        -1.0,
+        0.25
+      ]
+    },
+    "emissive_led_warm": "#FFF2D6"
+  },
+  "zones": {
+    "01_vault_ceiling": {
+      "albedo": "01_ceiling_plaster/vault_plaster_albedo.jpg",
+      "normal": "01_ceiling_plaster/vault_plaster_normal.png",
+      "roughness_map": "01_ceiling_plaster/vault_plaster_roughness.jpg",
+      "lightmap_uv2": "11_baked_lighting_uv2/vault_ceiling_lightmap.jpg",
+      "metallic": 0.0,
+      "roughness": 0.86,
+      "bumpLevel": 0.16,
+      "uvScale": [
+        4,
+        6
+      ]
+    },
+    "02_outer_side_walls": {
+      "albedo": "02_walls_limewash/limewash_sand_albedo.jpg",
+      "normal": "02_walls_limewash/limewash_sand_normal.png",
+      "roughness_map": "02_walls_limewash/limewash_sand_roughness.jpg",
+      "metallic": 0.0,
+      "roughness": 0.82,
+      "bumpLevel": 0.22,
+      "uvScale_per_meter": 0.35
+    },
+    "03_rear_focal_wall_and_island_plinths": {
+      "albedo": "03_rear_and_plinth_marble/caramel_marble_albedo.jpg",
+      "normal": "03_rear_and_plinth_marble/caramel_marble_normal.png",
+      "roughness_map": "03_rear_and_plinth_marble/caramel_marble_roughness.jpg",
+      "rear_wall_lightmap_uv2": "11_baked_lighting_uv2/rear_marble_wall_lightmap.jpg",
+      "metallic": 0.0,
+      "roughness": 0.28,
+      "bumpLevel": 0.16,
+      "environmentIntensity": 1.05
+    },
+    "04_main_floor_slabs": {
+      "albedo": "04_floor_cream_limestone/cream_limestone_floor_albedo.jpg",
+      "normal": "04_floor_cream_limestone/cream_limestone_floor_normal.png",
+      "roughness_map": "04_floor_cream_limestone/cream_limestone_floor_roughness.jpg",
+      "lightmap_uv2": "11_baked_lighting_uv2/floor_ao_lightmap.jpg",
+      "metallic": 0.0,
+      "roughness": 0.23,
+      "bumpLevel": 0.1,
+      "environmentIntensity": 1.12,
+      "uvScale": [
+        5,
+        8
+      ]
+    },
+    "05_fluted_niches_and_rear_arch_soffit": {
+      "albedo": "05_fluted_travertine_niches/fluted_travertine_albedo.jpg",
+      "normal": "05_fluted_travertine_niches/fluted_travertine_normal.png",
+      "roughness_map": "05_fluted_travertine_niches/fluted_travertine_roughness.jpg",
+      "metallic": 0.0,
+      "roughness": 0.68,
+      "bumpLevel": 0.55
+    },
+    "06_side_alcove_interiors": {
+      "albedo": "06_alcove_interior_draped_stone/alcove_draped_stone_albedo.jpg",
+      "normal": "06_alcove_interior_draped_stone/alcove_draped_stone_normal.png",
+      "roughness_map": "06_alcove_interior_draped_stone/alcove_draped_stone_roughness.jpg",
+      "lightmap_uv2": "11_baked_lighting_uv2/alcove_cove_lightmap.jpg",
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "bumpLevel": 0.35
+    },
+    "07_antique_champagne_gold": {
+      "usage": "Twin ceiling arch ribs, 3 suspended halo rings & rods, slim island/alcove racks, plinth top/bottom trims, baseboards, floor brass inlays, rear hero stems",
+      "albedo": "07_metal_antique_champagne_gold/antique_gold_albedo.jpg",
+      "normal": "07_metal_antique_champagne_gold/antique_gold_normal.png",
+      "roughness_map": "07_metal_antique_champagne_gold/antique_gold_roughness.jpg",
+      "metallic": 0.88,
+      "roughness": 0.24,
+      "bumpLevel": 0.14,
+      "environmentIntensity": 1.18
+    },
+    "08_dark_bronze_accents": {
+      "usage": "Wall sconce end caps, subtle rack joint collars, micro shadow reveals",
+      "albedo": "08_metal_dark_bronze_accent/dark_bronze_albedo.jpg",
+      "normal": "08_metal_dark_bronze_accent/dark_bronze_normal.png",
+      "roughness_map": "08_metal_dark_bronze_accent/dark_bronze_roughness.jpg",
+      "metallic": 0.82,
+      "roughness": 0.32,
+      "bumpLevel": 0.16
+    },
+    "09_rear_capsule_bench": {
+      "albedo": "09_bench_oatmeal_boucle/bench_boucle_albedo.jpg",
+      "normal": "09_bench_oatmeal_boucle/bench_boucle_normal.png",
+      "roughness_map": "09_bench_oatmeal_boucle/bench_boucle_roughness.jpg",
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "bumpLevel": 0.44,
+      "uvScale": [
+        3,
+        2
+      ]
+    },
+    "10_folded_knitwear_and_garment_proxies": {
+      "albedos": [
+        "10_garment_folded_fabrics/knit_charcoal_albedo.jpg",
+        "10_garment_folded_fabrics/knit_oatmeal_albedo.jpg",
+        "10_garment_folded_fabrics/wool_navy_albedo.jpg",
+        "10_garment_folded_fabrics/puffer_crimson_albedo.jpg"
+      ],
+      "normal": "10_garment_folded_fabrics/garment_fabric_normal.png",
+      "roughness_map": "10_garment_folded_fabrics/garment_fabric_roughness.jpg",
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "bumpLevel": 0.42
+    },
+    "11_overlays": {
+      "contact_shadow_rect": "11_baked_lighting_uv2/contact_shadow_rect.png",
+      "sconce_glow_soft": "11_baked_lighting_uv2/sconce_glow_soft.png"
+    }
+  }
+}
