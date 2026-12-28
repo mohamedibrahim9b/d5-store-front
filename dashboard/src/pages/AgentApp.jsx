@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, money, dateTime } from '../api.js';
 import { STATUS_AR, STATUS_TONE } from '../constants.js';
+import Account from './Account.jsx';
 
 export default function AgentApp({ user, onLogout }) {
   const [available, setAvailable] = useState([]);
@@ -9,6 +10,7 @@ export default function AgentApp({ user, onLogout }) {
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
 
   const load = useCallback(() => {
     Promise.all([api('/api/agent/orders/available'), api('/api/agent/orders/mine')])
@@ -108,24 +110,28 @@ export default function AgentApp({ user, onLogout }) {
             {user.city ? ' · ' + user.city : ''}
           </small>
         </div>
+        <button className="btn small alt" onClick={() => setShowAccount((v) => !v)}>
+          {showAccount ? 'رجوع' : 'الحساب'}
+        </button>
         <button className="btn small alt" onClick={onLogout}>
           خروج
         </button>
       </header>
 
       <main className="main">
-        {error && <div className="err">{error}</div>}
+        {showAccount && <Account user={user} onDone={() => setShowAccount(false)} />}
+        {!showAccount && error && <div className="err">{error}</div>}
         {msg && <div className="ok">{msg}</div>}
 
         <h1>طلبات متاحة في مدينتك</h1>
-        {!available.length && <p className="muted">مفيش طلبات متاحة دلوقتي.</p>}
-        {available.map((o) => card(o, false))}
+        {!showAccount && !available.length && <p className="muted">مفيش طلبات متاحة دلوقتي.</p>}
+        {!showAccount && available.map((o) => card(o, false))}
 
-        <h2>الطلبات اللي معاك</h2>
-        {!active.length && <p className="muted">مفيش طلبات مفتوحة معاك.</p>}
-        {active.map((o) => card(o, true))}
+        {!showAccount && <h2>الطلبات اللي معاك</h2>}
+        {!showAccount && !active.length && <p className="muted">مفيش طلبات مفتوحة معاك.</p>}
+        {!showAccount && active.map((o) => card(o, true))}
 
-        {history.length > 0 && (
+        {!showAccount && history.length > 0 && (
           <>
             <h2>آخر طلباتك</h2>
             <div className="panel">

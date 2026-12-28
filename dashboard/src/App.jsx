@@ -6,6 +6,8 @@ import Orders from './pages/Orders.jsx';
 import Agents from './pages/Agents.jsx';
 import Products from './pages/Products.jsx';
 import Stats from './pages/Stats.jsx';
+import Settings from './pages/Settings.jsx';
+import Account from './pages/Account.jsx';
 import AgentApp from './pages/AgentApp.jsx';
 
 const PAGES = [
@@ -14,6 +16,7 @@ const PAGES = [
   ['agents', 'المناديب'],
   ['products', 'المنتجات'],
   ['stats', 'الإحصائيات'],
+  ['settings', 'الإعدادات'],
 ];
 
 export default function App() {
@@ -102,6 +105,9 @@ export default function App() {
             <br />
             <span style={{ fontSize: 11 }}>{user.email}</span>
           </div>
+          <button className={'navbtn' + (page === 'account' ? ' on' : '')} onClick={() => go('account')}>
+            الحساب وكلمة السر
+          </button>
           <button className="navbtn" onClick={logout}>
             خروج
           </button>
@@ -114,6 +120,8 @@ export default function App() {
         {page === 'agents' && <Agents />}
         {page === 'products' && <Products />}
         {page === 'stats' && <Stats />}
+        {page === 'settings' && <Settings />}
+        {page === 'account' && <Account user={user} />}
       </main>
     </div>
   );
