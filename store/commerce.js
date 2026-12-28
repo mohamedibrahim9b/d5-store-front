@@ -160,6 +160,8 @@ var body=ov.querySelector("#shopBody"),tabs=ov.querySelector("#shopTabs"),title=
 function count(){return cart.reduce(function(s,i){return s+i.qty},0)}
 function paintBtn(){btn.innerHTML='<span class="ring">'+count()+'</span> سلة الشراء' }
 function notifyParentShop(open){
+ /* زرار «طلباتي» العايم مبيظهرش تحت بانل المتجر */
+ try{ var fb=document.getElementById("d5OrdersBtn"); if(fb) fb.style.display = open ? "none" : ""; }catch(e){}
  try{ if(window.parent&&window.parent!==window) window.parent.postMessage({type:"shop-state",open:!!open},"*"); }catch(e){}
 }
 function open(v){view=v||view;ov.classList.add("open");requestQuote();render._v=null;body.scrollTop=0;render();notifyParentShop(true)}
