@@ -143,8 +143,8 @@ function render(){
  tabs.querySelectorAll("button").forEach(function(b){b.onclick=function(){view=b.dataset.v;render()}});
  var stepIdx={cart:1,checkout:2,done:3}[view]||0;
  ov.querySelector("#shopSteps").innerHTML=stepIdx?("<span>STEP 0"+stepIdx+" / 03</span>"+[1,2,3].map(function(i){return '<i class="'+(i<=stepIdx?"on":"")+'"></i>'}).join("")):'<span>SYS // READY</span><i class="on"></i>';
- title.textContent={cart:"سلة الشراء",checkout:"إتمام الطلب",done:"تأكيد الطلب",track:"تتبع الطلب",policies:"السياسات والدعم",admin:"لوحة التحكم"}[view]||"المتجر";
- ({cart:vCart,checkout:vCheckout,done:vDone,track:vTrack,policies:vPolicies,admin:vAdmin}[view]||vCart)();
+ title.textContent={cart:"سلة الشراء",checkout:"إتمام الطلب",done:"تأكيد الطلب",track:"تتبع الطلب"}[view]||"المتجر";
+ ({cart:vCart,checkout:vCheckout,done:vDone,track:vTrack}[view]||vCart)();
  if(render._v!==view){body.scrollTop=0;render._v=view}
  paintBtn();
 }
@@ -197,18 +197,8 @@ function vTrack(){
   body.querySelector("#trackOut").innerHTML=o?('<div style="display:flex;justify-content:space-between;text-align:center;font-size:11px;margin:14px 0">'+steps.map(function(s,i){return '<div style="flex:1;color:'+(i<=idx?"#f0d9a8":"#8a7d63")+'"><div style="font-size:20px">'+(i<=idx?"●":"○")+'</div>'+s+'</div>'}).join("")+'</div>'+invoiceHtml(o)):'<p class="shop-muted">لم نجد طلبًا بهذا الرقم على هذا الجهاز.</p>'}
  body.querySelector("#trackGo").onclick=go;if(lastOrder)go();
 }
-function vPolicies(){body.innerHTML='<div class="shop-card"><h3 style="color:#f0d9a8;margin-top:0">الاسترجاع والاستبدال</h3><p class="shop-muted">يمكن الاسترجاع أو الاستبدال خلال 14 يومًا من الاستلام بشرط سلامة المنتج وتغليفه الأصلي، ويُستثنى ما يمنع النظام استرجاعه لأسباب صحية.</p><h3 style="color:#f0d9a8">الشحن</h3><p class="shop-muted">التوصيل العادي 3–5 أيام عمل، والسريع 1–2 يوم عمل داخل المدن الرئيسية.</p><h3 style="color:#f0d9a8">الدعم</h3><p class="shop-muted">واتساب: <a style="color:#f0d9a8" target="_blank" href="https://wa.me/'+esc(C.whatsapp||"")+'">'+esc(C.whatsapp||"")+'</a><br>ساعات العمل: يوميًا 10 صباحًا – 10 مساءً.</p><h3 style="color:#f0d9a8">الشروط</h3><p class="shop-muted">الأسعار والمخزون المعروضة تجريبية في هذه النسخة وتُعدّل من ملف commerce-config.js أو لوحة التحكم. تأكيد الطلب النهائي يكون بعد تواصل المتجر مع العميل.</p></div>'}
-function vAdmin(){
- if(sessionStorage.getItem("d5_admin")!=="1"){body.innerHTML='<div class="shop-card"><h3 style="color:#f0d9a8;margin-top:0">دخول لوحة التحكم</h3><label class="shop-l">الرمز التجريبي: 1234</label><input class="shop-in" id="pin" type="password" inputmode="numeric" placeholder="••••"><button class="shop-btn" id="pinGo">دخول</button></div>';
-  body.querySelector("#pinGo").onclick=function(){if(body.querySelector("#pin").value==="1234"){sessionStorage.setItem("d5_admin","1");render()}else alert("رمز غير صحيح")};return}
- var revenue=orders.reduce(function(s,o){return s+o.totals.total},0);
- body.innerHTML='<div class="shop-row" style="gap:10px"><div class="shop-card" style="flex:1;text-align:center"><div class="shop-gold" style="font-size:22px">'+orders.length+'</div><div class="shop-muted">طلب</div></div><div class="shop-card" style="flex:1;text-align:center"><div class="shop-gold" style="font-size:18px">'+money(revenue)+'</div><div class="shop-muted">إجمالي المبيعات</div></div></div>'
- +'<h3 style="color:#f0d9a8">المنتجات والأسعار والمخزون</h3><div class="shop-card" style="overflow:auto"><table class="shop-t"><tr><th>المنتج</th><th>السعر</th><th>المخزون</th></tr>'
- +Object.keys(C.products||{}).map(function(n){var p=prod(n);return '<tr><td>'+esc(n)+'<br><span class="shop-muted">'+esc(p.sku||"")+'</span></td><td><input type="number" min="0" data-price="'+esc(n)+'" value="'+p.price+'"></td><td><input type="number" min="0" data-stock="'+esc(n)+'" value="'+p.stock+'"></td></tr>'}).join("")+'</table><button class="shop-btn" id="saveAdmin">حفظ الأسعار والمخزون</button></div>'
- +'<h3 style="color:#f0d9a8">الطلبات</h3>'+(orders.length?orders.map(function(o,i){return '<div class="shop-card"><div class="shop-row"><b>'+esc(o.number)+'</b><span class="shop-gold">'+money(o.totals.total)+'</span></div><div class="shop-muted">'+esc(o.customer.name)+' · '+esc(o.customer.phone)+' · '+esc(o.payment)+'</div><label class="shop-l">حالة الطلب</label><select class="shop-in" data-status="'+i+'">'+["جديد","قيد التجهيز","تم الشحن","تم التوصيل","ملغي"].map(function(s){return '<option '+(o.status===s?"selected":"")+'>'+s+'</option>'}).join("")+'</select></div>'}).join(""):'<div class="shop-card shop-muted">لا توجد طلبات بعد على هذا الجهاز.</div>');
- body.querySelector("#saveAdmin").onclick=function(){body.querySelectorAll("[data-price]").forEach(function(x){priceOv[x.dataset.price]=+x.value});body.querySelectorAll("[data-stock]").forEach(function(x){stockOv[x.dataset.stock]=+x.value});save(LS.prices,priceOv);save(LS.stock,stockOv);alert("تم الحفظ على هذا الجهاز");syncInspect()};
- body.querySelectorAll("[data-status]").forEach(function(s){s.onchange=function(){orders[+s.dataset.status].status=s.value;save(LS.orders,orders)}});
-}
+function vPolicies(){}
+function vAdmin(){}
 /* ---- ربط بطاقة فحص المنتج ---- */
 var qty=1;
 function colorName(hex){var map={"#141414":"أسود","#e8dcc8":"كريمي","#7a1f1f":"عنابي","#a31621":"أحمر","#8a5a33":"بني فاتح","#f2c6d8":"وردي","#5a3a28":"بني","#c9a86a":"ذهبي","#b3202c":"أحمر","#f2f2f2":"أبيض","#1f3a5f":"كحلي","#6b7280":"رمادي","#1f4e79":"أزرق","#6b4226":"بني","#3a3f44":"رمادي غامق","#9aa0a6":"فضي","#e86a1f":"برتقالي"};return map[(hex||"").toLowerCase()]||hex}
