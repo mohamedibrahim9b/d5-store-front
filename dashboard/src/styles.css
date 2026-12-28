@@ -118,3 +118,63 @@ label { display: block; font-size: 12.5px; color: var(--muted); margin: 10px 0 5
   .layout { display: block; }
   .main { padding: 16px; }
 }
+
+/* ================= MOBILE (app-like) ================= */
+.bottomnav { display: none; }
+@media (max-width: 720px) {
+  .menu-btn { display: none; }
+  .drawer, .backdrop { display: none !important; }
+  .main { padding: 14px 12px calc(88px + env(safe-area-inset-bottom)); max-width: 100%; }
+  .topbar { padding: 10px 12px; }
+  .topbar-title { font-size: 15px; }
+
+  .bottomnav {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(12, 9, 6, 0.97); border-top: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .bottomnav button {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 2px; border-radius: 10px; font-size: 11px; min-height: 52px;
+  }
+  .bottomnav button.on { color: var(--gold); background: rgba(223, 185, 124, 0.1); }
+  .bottomnav .bn-ic { font-size: 18px; line-height: 1; }
+  .bottomnav .bn-lb { font-size: 10.5px; }
+
+  table { display: block; width: 100%; }
+  thead { display: none; }
+  tbody { display: block; }
+  tbody tr {
+    display: block; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  tbody tr:hover { background: var(--card); }
+  td {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border: none; padding: 6px 0; text-align: left;
+  }
+  td::before {
+    content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 600;
+    flex: 0 0 auto;
+  }
+  td:empty, td[data-label=""]::before { display: none; }
+  td input, td select { width: 100%; max-width: 190px; text-align: left; }
+  td > button { width: 100%; }
+
+  input, select, textarea { width: 100%; font-size: 16px; padding: 12px 12px; }
+  .btn { padding: 13px 18px; font-size: 15px; width: 100%; }
+  .btn.small { padding: 10px 12px; font-size: 13px; }
+  .row { flex-direction: column; align-items: stretch; }
+  .panel { padding: 12px; }
+  .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { padding: 12px; }
+  .card .v { font-size: 19px; }
+  h1 { font-size: 19px; margin-bottom: 12px; }
+  h2 { font-size: 16px; }
+  .login { margin: 8vh 12px; padding: 18px; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tabs button { white-space: nowrap; }
+}

@@ -10,6 +10,8 @@ import Settings from './pages/Settings.jsx';
 import Account from './pages/Account.jsx';
 import AgentApp from './pages/AgentApp.jsx';
 
+const BOTTOM_ICONS = { overview: '🏠', orders: '🧾', agents: '🛵', products: '📦', settings: '⚙️' };
+
 const PAGES = [
   ['overview', 'نظرة عامة'],
   ['orders', 'الأوردرات'],
@@ -71,7 +73,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <button className="iconbtn" aria-label="القائمة" onClick={() => setDrawerOpen(true)}>
+        <button className="iconbtn menu-btn" aria-label="القائمة" onClick={() => setDrawerOpen(true)}>
           ☰
         </button>
         <div className="topbar-title">
@@ -114,6 +116,19 @@ export default function App() {
           </button>
         </div>
       </aside>
+
+      <nav className="bottomnav" aria-label="تنقل">
+        {PAGES.filter(([id]) => id !== 'stats').map(([id, label]) => (
+          <button key={id} className={page === id ? 'on' : ''} onClick={() => go(id)}>
+            <span className="bn-ic">{BOTTOM_ICONS[id] || '•'}</span>
+            <span className="bn-lb">{label}</span>
+          </button>
+        ))}
+        <button className={page === 'account' ? 'on' : ''} onClick={() => go('account')}>
+          <span className="bn-ic">👤</span>
+          <span className="bn-lb">الحساب</span>
+        </button>
+      </nav>
 
       <main className="main">
         {page === 'overview' && <Overview />}

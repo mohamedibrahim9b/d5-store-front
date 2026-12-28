@@ -69,7 +69,7 @@ export default function Stats() {
               <table>
                 <thead><tr><th>المنتج</th><th>قطع</th><th>قيمة</th></tr></thead>
                 <tbody>
-                  {products.sold.map((p) => (<tr key={p._id}><td>{p.name || p._id}</td><td>{p.qty}</td><td>{money(p.value)}</td></tr>))}
+                  {products.sold.map((p) => (<tr key={p._id}><td data-label="المنتج">{p.name || p._id}</td><td data-label="قطع">{p.qty}</td><td data-label="قيمة">{money(p.value)}</td></tr>))}
                 </tbody>
               </table>
             </div>
@@ -78,7 +78,7 @@ export default function Stats() {
               <table>
                 <thead><tr><th>SKU</th><th>مشاهدات</th></tr></thead>
                 <tbody>
-                  {products.views.map((p) => (<tr key={p._id}><td>{p._id}</td><td>{p.count}</td></tr>))}
+                  {products.views.map((p) => (<tr key={p._id}><td data-label="المنتج">{p._id}</td><td data-label="مشاهدات">{p.count}</td></tr>))}
                 </tbody>
               </table>
             </div>
@@ -92,7 +92,7 @@ export default function Stats() {
           <thead><tr><th>المندوب</th><th>المدينة</th><th>أوردرات</th><th>تسليم</th><th>ملغي/مرتجع</th><th>نسبة التسليم</th></tr></thead>
           <tbody>
             {agents.map((a) => (
-              <tr key={a.id}><td>{a.name}</td><td>{a.city || '—'}</td><td>{a.assigned}</td><td>{a.delivered}</td><td>{a.cancelled}</td><td>{a.deliveryRate}٪</td></tr>
+              <tr key={a.id}><td data-label="المندوب">{a.name}</td><td data-label="المدينة">{a.city || '—'}</td><td data-label="استلم">{a.assigned}</td><td data-label="سلّم">{a.delivered}</td><td data-label="رجع">{a.cancelled}</td><td data-label="نسبة التسليم">{a.deliveryRate}٪</td></tr>
             ))}
             {!agents.length && (<tr><td colSpan={6} className="muted">مفيش مناديب لسه.</td></tr>)}
           </tbody>

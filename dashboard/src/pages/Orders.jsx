@@ -82,13 +82,13 @@ export default function Orders() {
             <tbody>
               {data.orders.map((o) => (
                 <tr key={o.id} onClick={() => open(o.id)} style={{ cursor: 'pointer' }}>
-                  <td>{o.orderNumber}</td>
-                  <td>{o.customer.name}<br /><span className="muted">{o.customer.phone}</span></td>
-                  <td>{o.customer.city}</td>
-                  <td>{o.agentId && o.agentId.name ? o.agentId.name : <span className="muted">—</span>}</td>
-                  <td>{money(o.total)}</td>
-                  <td><span className={'badge ' + (STATUS_TONE[o.status] || '')}>{STATUS_AR[o.status]}</span></td>
-                  <td className="muted">{dateTime(o.createdAt)}</td>
+                  <td data-label="الأوردر">{o.orderNumber}</td>
+                  <td data-label="العميل">{o.customer.name}<br /><span className="muted">{o.customer.phone}</span></td>
+                  <td data-label="المدينة">{o.customer.city}</td>
+                  <td data-label="المندوب">{o.agentId && o.agentId.name ? o.agentId.name : <span className="muted">—</span>}</td>
+                  <td data-label="الإجمالي">{money(o.total)}</td>
+                  <td data-label="الحالة"><span className={'badge ' + (STATUS_TONE[o.status] || '')}>{STATUS_AR[o.status]}</span></td>
+                  <td data-label="التاريخ" className="muted">{dateTime(o.createdAt)}</td>
                 </tr>
               ))}
               {!data.orders.length && (<tr><td colSpan={7} className="muted">مفيش أوردرات بالفلتر ده.</td></tr>)}
@@ -110,9 +110,9 @@ export default function Orders() {
                 <tbody>
                   {selected.items.map((i) => (
                     <tr key={i.sku + i.size + i.color}>
-                      <td>{i.name}{i.size ? ' · ' + i.size : ''}{i.color ? ' · ' + i.color : ''}</td>
-                      <td>{i.qty}</td>
-                      <td>{money(i.price * i.qty)}</td>
+                      <td data-label="المنتج">{i.name}{i.size ? ' · ' + i.size : ''}{i.color ? ' · ' + i.color : ''}</td>
+                      <td data-label="الكمية">{i.qty}</td>
+                      <td data-label="القيمة">{money(i.price * i.qty)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -148,10 +148,10 @@ export default function Settings() {
             <tbody>
               {(s.shipping || []).map((x, i) => (
                 <tr key={x.id || i}>
-                  <td>
+                  <td data-label="الاسم">
                     <input value={x.name || ''} onChange={(e) => setShip(i, { name: e.target.value })} />
                   </td>
-                  <td>
+                  <td data-label="السعر">
                     <input
                       type="number"
                       style={{ width: 100 }}
@@ -159,7 +159,7 @@ export default function Settings() {
                       onChange={(e) => setShip(i, { price: Number(e.target.value) })}
                     />
                   </td>
-                  <td>
+                  <td data-label="مفعّلة">
                     <input
                       type="checkbox"
                       checked={x.active !== false}

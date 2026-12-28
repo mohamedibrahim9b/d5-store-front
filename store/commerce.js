@@ -143,6 +143,15 @@ table.shop-t input,table.shop-t select{width:74px;background:rgba(0,0,0,.45);col
 #shopHead{padding-top:12px}
 #shopBody{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .shop-btn{min-height:54px}.shop-in{min-height:50px;font-size:16px}#shopTabs button{min-height:44px}}
+.shop-mbar{display:none}
+@media(max-width:640px){
+ #shopPanel{width:100vw}
+ .shop-mbar{display:flex;gap:10px;align-items:center;position:sticky;bottom:0;
+  margin:14px -18px calc(-28px - env(safe-area-inset-bottom));padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(12,9,6,.97);border-top:1px solid rgba(223,185,124,.28);backdrop-filter:blur(8px)}
+ .shop-mbar .mbar-tot{font:800 15px system-ui;color:#FFE9B5;white-space:nowrap}
+ .shop-mbar .shop-btn{margin:0;flex:1;min-height:48px}
+}
 @media(prefers-reduced-motion:reduce){.shop-sys .dots i:first-child{animation:none}}
 `;document.head.appendChild(css);
 var btn=document.createElement("button");btn.id="shopBtn";document.body.appendChild(btn);
@@ -173,10 +182,12 @@ function vCart(){
  if(!cart.length){body.innerHTML='<div class="shop-card" style="text-align:center;padding:34px 16px"><div class="shop-ringbig">◍</div><p>سلتك فاضية لسه.</p><p class="shop-muted">قرّب من أي منتج واضغط عليه، اختار اللون والمقاس، وبعدين «أضف للسلة».</p></div>';return}
  body.innerHTML=cart.map(function(i,idx){return '<div class="shop-card"><div class="shop-row"><div><b>'+esc(i.name)+'</b><div class="shop-muted">'+esc(i.sku||"")+(i.size?" · مقاس "+esc(i.size):"")+(i.colorName?" · "+esc(i.colorName):"")+'</div><div class="shop-gold">'+money(i.price)+'</div></div><div style="text-align:left"><div class="qty"><button data-a="dec" data-i="'+idx+'">−</button><b>'+i.qty+'</b><button data-a="inc" data-i="'+idx+'">+</button></div><div style="margin-top:8px"><button class="del" data-a="del" data-i="'+idx+'">حذف</button></div></div></div></div>'}).join("")
  +'<div class="shop-card"><label class="shop-l">كود الخصم</label><div class="shop-row"><input class="shop-in" id="coupon" style="margin:0" placeholder="WELCOME10"><button class="shop-btn alt" id="applyCoupon" style="width:auto;margin:0;padding:11px 18px">تطبيق</button></div><div class="shop-muted" id="couponMsg">'+(discount?"تم تطبيق خصم "+Math.round(discount*100)+"٪":"")+'</div></div>'
- +totalsHtml()+'<button class="shop-btn" id="goCheckout">إتمام الطلب ←</button><button class="shop-btn alt" id="continueShop">متابعة التسوق</button>';
+ +totalsHtml()+'<button class="shop-btn" id="goCheckout">إتمام الطلب ←</button><button class="shop-btn alt" id="continueShop">متابعة التسوق</button>'
+ +'<div class="shop-mbar"><span class="mbar-tot">'+money(totals().total)+'</span><button class="shop-btn" id="mbarGo">إتمام الطلب ←</button></div>';
  body.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(b.dataset.a==="del")cart.splice(i,1);else if(b.dataset.a==="inc")cart[i].qty=Math.min(prod(cart[i].name).stock||99,cart[i].qty+1);else{cart[i].qty--;if(cart[i].qty<1)cart.splice(i,1)}save(LS.cart,cart);render();requestQuote()}});
  body.querySelector("#applyCoupon").onclick=function(){couponCode=body.querySelector("#coupon").value.trim().toUpperCase();discount=0;render();requestQuote(function(t){var m=body.querySelector("#couponMsg");if(m)m.textContent=(t&&t.discount>0)?"تم تطبيق خصم "+Math.round((t.discount/t.subtotal)*100)+"٪":"الكود غير صحيح"});};
  body.querySelector("#goCheckout").onclick=function(){view="checkout";render()};
+ var mb=body.querySelector("#mbarGo");if(mb)mb.onclick=function(){view="checkout";render()};
  body.querySelector("#continueShop").onclick=close;
 }
 function vCheckout(){
@@ -193,9 +204,11 @@ function vCheckout(){
  +'<div class="shop-card"><h3 style="margin-top:0;color:#f0d9a8">طريقة الدفع</h3>'
  +'<label class="shop-radio"><input type="radio" name="pay" value="cod" checked><span><b>الدفع عند الاستلام</b><br><span class="shop-muted">ادفع كاش أو بالشبكة عند وصول الطلب</span></span></label>'
  +'</div>'
- +totalsHtml()+'<button class="shop-btn" type="submit">تأكيد الطلب</button></form>';
+ +totalsHtml()+'<button class="shop-btn" type="submit">تأكيد الطلب</button>'
+ +'<div class="shop-mbar"><span class="mbar-tot">'+money(totals().total)+'</span><button class="shop-btn" id="mbarConfirm" type="button">تأكيد الطلب</button></div></form>';
  body.querySelectorAll('input[name=ship]').forEach(function(r){r.onchange=function(){shipId=r.value;var y=body.scrollTop;requestQuote();render();body.scrollTop=y}});
  body.querySelector("#coForm").onsubmit=function(e){e.preventDefault();placeOrder(new FormData(e.target))};
+ var mc=body.querySelector("#mbarConfirm");if(mc)mc.onclick=function(){var f=body.querySelector("#coForm");if(f&&f.requestSubmit)f.requestSubmit();else if(f)f.onsubmit({preventDefault:function(){},target:f})};
 }
 function placeOrder(f){
  var t=totals(),num="ANT-"+Date.now().toString(36).toUpperCase().slice(-6)+Math.floor(Math.random()*90+10);

@@ -47,14 +47,14 @@ export default function Agents() {
           <tbody>
             {agents.map((a) => (
               <tr key={a.id}>
-                <td>{a.name}</td>
-                <td className="muted">{a.email}</td>
-                <td>{a.city || '—'}</td>
-                <td className="muted">{a.phone || '—'}</td>
-                <td>{a.stats.assigned} / {a.stats.delivered} / {a.stats.cancelled}</td>
-                <td className="muted">{a.lastLoginAt ? dateTime(a.lastLoginAt) : '—'}</td>
-                <td><span className={'badge ' + (a.active ? 'green' : 'red')}>{a.active ? 'مفعّل' : 'موقوف'}</span></td>
-                <td><button className="btn small alt" onClick={() => toggle(a)}>{a.active ? 'إيقاف' : 'تفعيل'}</button></td>
+                <td data-label="الاسم">{a.name}</td>
+                <td data-label="الإيميل" className="muted">{a.email}</td>
+                <td data-label="المدينة">{a.city || '—'}</td>
+                <td data-label="الجوال" className="muted">{a.phone || '—'}</td>
+                <td data-label="استلم / سلّم / رجع">{a.stats.assigned} / {a.stats.delivered} / {a.stats.cancelled}</td>
+                <td data-label="آخر دخول" className="muted">{a.lastLoginAt ? dateTime(a.lastLoginAt) : '—'}</td>
+                <td data-label="الحالة"><span className={'badge ' + (a.active ? 'green' : 'red')}>{a.active ? 'مفعّل' : 'موقوف'}</span></td>
+                <td data-label=""><button className="btn small alt" onClick={() => toggle(a)}>{a.active ? 'إيقاف' : 'تفعيل'}</button></td>
               </tr>
             ))}
             {!agents.length && (<tr><td colSpan={8} className="muted">مفيش مناديب لسه.</td></tr>)}

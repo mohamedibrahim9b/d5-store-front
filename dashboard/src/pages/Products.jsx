@@ -102,14 +102,14 @@ export default function Products() {
           <tbody>
             {products.map((p) => (
               <tr key={p.sku}>
-                <td>{p.nameAr}</td>
-                <td className="muted">{p.sku}</td>
-                <td><input type="number" style={{ width: 90 }} defaultValue={p.price} onBlur={(e) => Number(e.target.value) !== p.price && save(p, { price: Number(e.target.value) })} /></td>
-                <td><input type="number" style={{ width: 80 }} defaultValue={p.stock} onBlur={(e) => Number(e.target.value) !== p.stock && save(p, { stock: Number(e.target.value) })} /></td>
-                <td>{p.available}</td>
-                <td><input defaultValue={p.glbPath || ''} placeholder="GLB" style={{ width: 230 }} onBlur={(e) => e.target.value !== (p.glbPath || '') && save(p, { glbPath: e.target.value })} /></td>
-                <td><input type="number" min="1" max="120" defaultValue={p.slot || ''} placeholder="تلقائي" style={{ width: 80 }} onBlur={(e) => Number(e.target.value || 0) !== Number(p.slot || 0) && save(p, { slot: e.target.value === '' ? null : Number(e.target.value) })} /></td>
-                <td><button className="btn small alt" onClick={() => save(p, { active: !p.active })}>{p.active ? 'مفعّل' : 'موقوف'}</button></td>
+                <td data-label="المنتج">{p.nameAr}</td>
+                <td data-label="SKU" className="muted">{p.sku}</td>
+                <td data-label="السعر"><input type="number" style={{ width: 90 }} defaultValue={p.price} onBlur={(e) => Number(e.target.value) !== p.price && save(p, { price: Number(e.target.value) })} /></td>
+                <td data-label="الستوك"><input type="number" style={{ width: 80 }} defaultValue={p.stock} onBlur={(e) => Number(e.target.value) !== p.stock && save(p, { stock: Number(e.target.value) })} /></td>
+                <td data-label="المتاح">{p.available}</td>
+                <td data-label="ملف الموديل"><input defaultValue={p.glbPath || ''} placeholder="GLB" style={{ width: 230 }} onBlur={(e) => e.target.value !== (p.glbPath || '') && save(p, { glbPath: e.target.value })} /></td>
+                <td data-label="المكان"><input type="number" min="1" max="120" defaultValue={p.slot || ''} placeholder="تلقائي" style={{ width: 80 }} onBlur={(e) => Number(e.target.value || 0) !== Number(p.slot || 0) && save(p, { slot: e.target.value === '' ? null : Number(e.target.value) })} /></td>
+                <td data-label="الحالة"><button className="btn small alt" onClick={() => save(p, { active: !p.active })}>{p.active ? 'مفعّل' : 'موقوف'}</button></td>
               </tr>
             ))}
           </tbody>
