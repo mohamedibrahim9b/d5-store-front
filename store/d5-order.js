@@ -318,26 +318,6 @@
     true
   );
 
-  /* the plan wants city + district + street; the store form has no district
-     field, so we add one to the checkout form without touching commerce.js */
-  function addDistrictField() {
-    var form = document.getElementById("coForm");
-    if (!form || form.querySelector('[name="district"]')) return;
-    var address = form.querySelector('[name="address"]');
-    if (!address) return;
-    var label = document.createElement("label");
-    label.className = "shop-l";
-    label.textContent = "الحي *";
-    var input = document.createElement("input");
-    input.className = "shop-in";
-    input.name = "district";
-    input.required = true;
-    input.placeholder = "مثال: العليا";
-    address.parentNode.insertBefore(label, address);
-    address.parentNode.insertBefore(input, address);
-    address.placeholder = "الشارع ورقم المبنى";
-  }
-  new MutationObserver(addDistrictField).observe(document.body, { childList: true, subtree: true });
 
   /* coupon code is tracked so the server can validate it */
   document.addEventListener(

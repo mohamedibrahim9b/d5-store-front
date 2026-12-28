@@ -137,7 +137,7 @@ function open(v){view=v||view;ov.classList.add("open");render()}
 function close(){ov.classList.remove("open")}
 btn.onclick=function(){open("cart")};ov.querySelector("#shopClose").onclick=close;
 ov.addEventListener("click",function(e){if(e.target===ov)close()});
-var TABS=[["cart","السلة"],["checkout","إتمام الطلب"],["track","تتبع طلب"],["policies","السياسات والدعم"],["admin","لوحة التحكم"]];
+var TABS=[["cart","السلة"],["checkout","إتمام الطلب"],["track","تتبع طلب"]];
 function render(){
  tabs.innerHTML=TABS.map(function(t){return '<button data-v="'+t[0]+'" class="'+(view===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("");
  tabs.querySelectorAll("button").forEach(function(b){b.onclick=function(){view=b.dataset.v;render()}});
@@ -164,16 +164,14 @@ function vCheckout(){
  body.innerHTML='<form id="coForm"><div class="shop-card"><h3 style="margin-top:0;color:#f0d9a8">بيانات العميل والتوصيل</h3>'
  +'<label class="shop-l">الاسم الكامل *</label><input class="shop-in" name="name" required placeholder="مثال: محمد أحمد">'
  +'<label class="shop-l">رقم الجوال *</label><input class="shop-in" name="phone" required inputmode="tel" placeholder="05xxxxxxxx">'
- +'<label class="shop-l">البريد الإلكتروني</label><input class="shop-in" name="email" type="email" placeholder="name@mail.com">'
  +'<label class="shop-l">المدينة *</label><input class="shop-in" name="city" required placeholder="الرياض">'
- +'<label class="shop-l">الحي والعنوان *</label><input class="shop-in" name="address" required placeholder="الحي، الشارع، رقم المبنى">'
+ +'<label class="shop-l">العنوان *</label><input class="shop-in" name="address" required placeholder="الحي، الشارع، رقم المبنى">'
  +'<label class="shop-l">ملاحظات</label><input class="shop-in" name="notes" placeholder="اختياري"></div>'
  +'<div class="shop-card"><h3 style="margin-top:0;color:#f0d9a8">طريقة التوصيل</h3>'
  +(C.shipping||[]).map(function(s){return '<label class="shop-radio"><input type="radio" name="ship" value="'+s.id+'" '+(shipId===s.id?"checked":"")+'><span><b>'+esc(s.name)+'</b><br><span class="shop-muted">'+money(s.price)+'</span></span></label>'}).join("")+'</div>'
  +'<div class="shop-card"><h3 style="margin-top:0;color:#f0d9a8">طريقة الدفع</h3>'
  +'<label class="shop-radio"><input type="radio" name="pay" value="cod" checked><span><b>الدفع عند الاستلام</b><br><span class="shop-muted">ادفع كاش أو بالشبكة عند وصول الطلب</span></span></label>'
- +'<label class="shop-radio"><input type="radio" name="pay" value="transfer"><span><b>تحويل بنكي</b><br><span class="shop-muted">'+esc(C.bank?C.bank.name+" · "+C.bank.iban:"")+'</span></span></label>'
- +'<label class="shop-radio"><input type="radio" name="pay" value="whatsapp"><span><b>إتمام الطلب عبر واتساب</b><br><span class="shop-muted">نرسل تفاصيل الطلب للمتجر للتأكيد</span></span></label></div>'
+ +'</div>'
  +totalsHtml()+'<button class="shop-btn" type="submit">تأكيد الطلب</button></form>';
  body.querySelectorAll('input[name=ship]').forEach(function(r){r.onchange=function(){shipId=r.value;var y=body.scrollTop;render();body.scrollTop=y}});
  body.querySelector("#coForm").onsubmit=function(e){e.preventDefault();placeOrder(new FormData(e.target))};
@@ -252,7 +250,7 @@ document.addEventListener("click",function(e){
  if(ex)ex.qty=Math.min(p.stock,ex.qty+qty);else cart.push({key:key,name:name,sku:p.sku,price:p.price,qty:qty,size:size,colorName:color});
  save(LS.cart,cart);paintBtn();
  add.textContent="✓ أُضيف للسلة ("+count()+")";add.classList.add("added");
- setTimeout(function(){add.textContent="أضف للسلة";add.classList.remove("added");open("cart")},650);
+ setTimeout(function(){add.textContent="أضف للسلة";add.classList.remove("added")},650);
 },true);
 paintBtn();syncInspect();
 try{var q=new URLSearchParams(location.search);

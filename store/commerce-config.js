@@ -1,7 +1,6 @@
 /* إعدادات المتجر التجريبية — عدّل الأسعار والمخزون ورقم واتساب من هنا فقط */
 window.COMMERCE_CONFIG={
  storeName:"متجر D5", currency:"ر.س", taxRate:0.15, whatsapp:"966500000000",
- bank:{name:"بنك تجريبي",iban:"SA00 0000 0000 0000 0000 0000",accountName:"متجر D5"},
  shipping:[{id:"standard",name:"توصيل عادي (3–5 أيام)",price:29},{id:"express",name:"توصيل سريع (1–2 يوم)",price:49},{id:"pickup",name:"استلام من المتجر",price:0}],
  discounts:{WELCOME10:0.10,VIP15:0.15},
  products:{
