@@ -6,6 +6,7 @@ import Orders from './pages/Orders.jsx';
 import Agents from './pages/Agents.jsx';
 import Products from './pages/Products.jsx';
 import Stats from './pages/Stats.jsx';
+import AgentApp from './pages/AgentApp.jsx';
 
 const PAGES = [
   ['overview', 'نظرة عامة'],
@@ -18,6 +19,7 @@ const PAGES = [
 export default function App() {
   const [user, setUser] = useState(getUser());
   const [page, setPage] = useState((location.hash || '#overview').slice(1));
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     const onHash = () => setPage((location.hash || '#overview').slice(1));
@@ -37,41 +39,75 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (!user) return <Login onLogin={setUser} />;
+
+  const logout = () => {
+    clearSession();
+    setUser(null);
+  };
+
+  if (user.role === 'agent') return <AgentApp user={user} onLogout={logout} />;
 
   const go = (p) => {
     location.hash = '#' + p;
     setPage(p);
+    setDrawerOpen(false);
   };
 
+  const current = PAGES.find(([id]) => id === page) || PAGES[0];
+
   return (
-    <div className="layout">
-      <aside className="sidebar">
-        <div className="brand">
-          D5 Store
-          <small>لوحة التحكم</small>
-        </div>
-        {PAGES.map(([id, label]) => (
-          <button key={id} className={'navbtn' + (page === id ? ' on' : '')} onClick={() => go(id)}>
-            {label}
-          </button>
-        ))}
-        <div className="spacer" />
-        <div className="muted" style={{ padding: '0 6px 8px' }}>
-          {user.name}
-          <br />
-          <span style={{ fontSize: 11 }}>{user.email}</span>
-        </div>
-        <button
-          className="navbtn"
-          onClick={() => {
-            clearSession();
-            setUser(null);
-          }}
-        >
-          خروج
+    <div className="app">
+      <header className="topbar">
+        <button className="iconbtn" aria-label="القائمة" onClick={() => setDrawerOpen(true)}>
+          ☰
         </button>
+        <div className="topbar-title">
+          D5 Store
+          <small>
+            لوحة التحكم · {current[1]}
+          </small>
+        </div>
+      </header>
+
+      {drawerOpen && <div className="backdrop" onClick={() => setDrawerOpen(false)} />}
+      <aside className={'drawer' + (drawerOpen ? ' open' : '')} aria-hidden={!drawerOpen}>
+        <div className="drawer-head">
+          <div>
+            <b>D5 Store</b>
+            <small>لوحة التحكم</small>
+          </div>
+          <button className="iconbtn" aria-label="إغلاق" onClick={() => setDrawerOpen(false)}>
+            ✕
+          </button>
+        </div>
+        <nav className="drawer-nav">
+          {PAGES.map(([id, label]) => (
+            <button key={id} className={'navbtn' + (page === id ? ' on' : '')} onClick={() => go(id)}>
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="drawer-foot">
+          <div className="muted">
+            {user.name}
+            <br />
+            <span style={{ fontSize: 11 }}>{user.email}</span>
+          </div>
+          <button className="navbtn" onClick={logout}>
+            خروج
+          </button>
+        </div>
       </aside>
+
       <main className="main">
         {page === 'overview' && <Overview />}
         {page === 'orders' && <Orders />}
