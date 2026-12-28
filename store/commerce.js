@@ -162,10 +162,11 @@ function vCart(){
 function vCheckout(){
  if(!cart.length){body.innerHTML='<div class="shop-card">السلة فاضية.</div>';return}
  body.innerHTML='<form id="coForm"><div class="shop-card"><h3 style="margin-top:0;color:#f0d9a8">بيانات العميل والتوصيل</h3>'
- +'<label class="shop-l">الاسم الكامل *</label><input class="shop-in" name="name" required placeholder="مثال: محمد أحمد">'
- +'<label class="shop-l">رقم الجوال *</label><input class="shop-in" name="phone" required inputmode="tel" placeholder="05xxxxxxxx">'
- +'<label class="shop-l">المدينة *</label><input class="shop-in" name="city" required placeholder="الرياض">'
- +'<label class="shop-l">العنوان *</label><input class="shop-in" name="address" required placeholder="الحي، الشارع، رقم المبنى">'
+ +'<label class="shop-l">الاسم الكامل *</label><input class="shop-in" name="name" placeholder="مثال: محمد أحمد">'
+ +'<label class="shop-l">رقم الجوال *</label><input class="shop-in" name="phone" inputmode="tel" placeholder="05xxxxxxxx">'
+ +'<label class="shop-l">المدينة *</label><select class="shop-in" name="city">'+["الرياض","جدة","مكة المكرمة","المدينة المنورة","الدمام","الخبر","الظهران","بريدة","أبها","تبوك","الطائف","حائل","جيزان","نجران","ينبع","الجبيل","الأحساء","خميس مشيط"].map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join("")+'<option value="أخرى">أخرى</option></select>'
+ +'<div id="cityOtherWrap" style="display:none"><label class="shop-l">اسم المدينة *</label><input class="shop-in" name="cityOther" placeholder="اكتب اسم المدينة"></div>'
+ +'<label class="shop-l">العنوان *</label><input class="shop-in" name="address" placeholder="الحي، الشارع، رقم المبنى">'
  +'<label class="shop-l">ملاحظات</label><input class="shop-in" name="notes" placeholder="اختياري"></div>'
  +'<div class="shop-card"><h3 style="margin-top:0;color:#f0d9a8">طريقة التوصيل</h3>'
  +(C.shipping||[]).map(function(s){return '<label class="shop-radio"><input type="radio" name="ship" value="'+s.id+'" '+(shipId===s.id?"checked":"")+'><span><b>'+esc(s.name)+'</b><br><span class="shop-muted">'+money(s.price)+'</span></span></label>'}).join("")+'</div>'

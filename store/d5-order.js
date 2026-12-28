@@ -206,6 +206,50 @@
       };
   }
 
+  function clearFieldErrors(form) {
+    form.querySelectorAll(".d5-err").forEach(function (n) { n.remove(); });
+    form.querySelectorAll(".shop-in").forEach(function (n) { n.style.borderColor = ""; });
+  }
+
+  function showFieldErrors(form, details, fallback) {
+    clearFieldErrors(form);
+    var first = null;
+    var shown = 0;
+    if (details && typeof details === "object") {
+      Object.keys(details).forEach(function (field) {
+        var el = form.querySelector('[name="' + field + '"]');
+        if (!el) return;
+        var note = document.createElement("div");
+        note.className = "d5-err";
+        note.textContent = details[field];
+        note.style.cssText = "color:#FFB1A1;font-size:12.5px;margin:-4px 0 10px;line-height:1.6";
+        el.style.borderColor = "rgba(255,120,100,.8)";
+        el.parentNode.insertBefore(note, el.nextSibling);
+        if (!first) first = el;
+        shown += 1;
+      });
+    }
+    if (shown) {
+      if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    showError(fallback || "مش عارفين نسجل الطلب دلوقتي، جرّب تاني.");
+  }
+
+  /* the city list has an "أخرى" option that reveals a free-text box */
+  function wireCityOther() {
+    var form = document.getElementById("coForm");
+    if (!form || form.dataset.cityWired === "1") return;
+    var select = form.querySelector('select[name="city"]');
+    var wrap = form.querySelector("#cityOtherWrap");
+    if (!select || !wrap) return;
+    form.dataset.cityWired = "1";
+    select.addEventListener("change", function () {
+      wrap.style.display = select.value === "أخرى" ? "block" : "none";
+    });
+  }
+  new MutationObserver(wireCityOther).observe(document.body, { childList: true, subtree: true });
+
   function submitOrder(form) {
     if (inFlight) return;
     var fd = new FormData(form);
@@ -223,7 +267,7 @@
         name: fd.get("name") || "",
         phone: fd.get("phone") || "",
         email: fd.get("email") || "",
-        city: fd.get("city") || "",
+        city: (fd.get("city") === "أخرى" ? (fd.get("cityOther") || "").trim() : fd.get("city") || ""),
         district: fd.get("district") || "",
         address: fd.get("address") || "",
         notes: fd.get("notes") || "",
@@ -259,12 +303,7 @@
           }
           var err = (res.data && res.data.error) || {};
           var msg = err.message || "مش عارفين نسجل الطلب دلوقتي، جرّب تاني.";
-          if (err.details && typeof err.details === "object") {
-            var parts = [];
-            for (var k in err.details) parts.push(err.details[k]);
-            if (parts.length) msg = parts.join(" · ");
-          }
-          showError(msg);
+          showFieldErrors(form, err.details, msg);
           return;
         }
         var order = res.data.order;
