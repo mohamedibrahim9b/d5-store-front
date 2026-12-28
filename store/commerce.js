@@ -137,13 +137,13 @@ function open(v){view=v||view;ov.classList.add("open");render()}
 function close(){ov.classList.remove("open")}
 btn.onclick=function(){open("cart")};ov.querySelector("#shopClose").onclick=close;
 ov.addEventListener("click",function(e){if(e.target===ov)close()});
-var TABS=[["cart","السلة"],["checkout","إتمام الطلب"],["track","تتبع طلب"]];
+var TABS=[["cart","السلة"],["checkout","إتمام الطلب"],["track","طلباتي"]];
 function render(){
  tabs.innerHTML=TABS.map(function(t){return '<button data-v="'+t[0]+'" class="'+(view===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("");
  tabs.querySelectorAll("button").forEach(function(b){b.onclick=function(){view=b.dataset.v;render()}});
  var stepIdx={cart:1,checkout:2,done:3}[view]||0;
  ov.querySelector("#shopSteps").innerHTML=stepIdx?("<span>STEP 0"+stepIdx+" / 03</span>"+[1,2,3].map(function(i){return '<i class="'+(i<=stepIdx?"on":"")+'"></i>'}).join("")):'<span>SYS // READY</span><i class="on"></i>';
- title.textContent={cart:"سلة الشراء",checkout:"إتمام الطلب",done:"تأكيد الطلب",track:"تتبع الطلب"}[view]||"المتجر";
+ title.textContent={cart:"سلة الشراء",checkout:"إتمام الطلب",done:"تأكيد الطلب",track:"طلباتي"}[view]||"المتجر";
  ({cart:vCart,checkout:vCheckout,done:vDone,track:vTrack}[view]||vCart)();
  if(render._v!==view){body.scrollTop=0;render._v=view}
  paintBtn();
@@ -192,12 +192,8 @@ function vDone(){if(!lastOrder){body.innerHTML='<div class="shop-card">لا يو
  +'<button class="shop-btn" onclick="window.print()">طباعة الفاتورة</button><button class="shop-btn alt" id="doneTrack">تتبع الطلب</button><button class="shop-btn alt" id="doneShop">متابعة التسوق</button>';
  body.querySelector("#doneTrack").onclick=function(){view="track";render()};body.querySelector("#doneShop").onclick=close;}
 function vTrack(){
- body.innerHTML='<div class="shop-card"><label class="shop-l">رقم الطلب</label><div class="shop-row"><input class="shop-in" id="trackIn" style="margin:0" placeholder="ANT-XXXXXX" value="'+(lastOrder?esc(lastOrder.number):"")+'"><button class="shop-btn alt" id="trackGo" style="width:auto;margin:0;padding:11px 18px">تتبع</button></div><div id="trackOut" style="margin-top:12px"></div></div>'
- +(orders.length?'<h3 style="color:#f0d9a8">طلباتي على هذا الجهاز</h3>'+orders.map(function(o){return '<div class="shop-card"><div class="shop-row"><b>'+esc(o.number)+'</b><span class="badge">'+esc(o.status)+'</span></div><div class="shop-muted">'+new Date(o.date).toLocaleString("ar-EG-u-nu-latn")+' · '+money(o.totals.total)+'</div></div>'}).join(""):"");
- function go(){var q=body.querySelector("#trackIn").value.trim().toUpperCase();var o=orders.find(function(x){return x.number===q});var steps=["جديد","قيد التجهيز","تم الشحن","تم التوصيل"];var idx=Math.max(0,steps.indexOf(o?o.status:""));
-  body.querySelector("#trackOut").innerHTML=o?('<div style="display:flex;justify-content:space-between;text-align:center;font-size:11px;margin:14px 0">'+steps.map(function(s,i){return '<div style="flex:1;color:'+(i<=idx?"#f0d9a8":"#8a7d63")+'"><div style="font-size:20px">'+(i<=idx?"●":"○")+'</div>'+s+'</div>'}).join("")+'</div>'+invoiceHtml(o)):'<p class="shop-muted">لم نجد طلبًا بهذا الرقم على هذا الجهاز.</p>'}
- body.querySelector("#trackGo").onclick=go;if(lastOrder)go();
-}
+ if(window.__d5MyOrders){window.__d5MyOrders(body);return}
+ body.innerHTML='<div class="shop-card shop-muted">طلباتي مش متاحة دلوقتي.</div>'}
 function vPolicies(){}
 function vAdmin(){}
 /* ---- ربط بطاقة فحص المنتج ---- */

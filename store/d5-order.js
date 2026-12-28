@@ -16,6 +16,7 @@
   var CART_KEY = "d5_cart_v1";
   var ORDERS_KEY = "d5_orders_v1";
   var PRICES_KEY = "d5_prices_v1";
+  var PHONE_KEY = "d5_customer_phone_v1";
   var STOCK_KEY = "d5_stock_v1";
   var lastOrder = null;
   var inFlight = false;
@@ -196,7 +197,10 @@
       '</span></div><p class="shop-muted">تقدر تتابع الطلب من تاب «تتبع طلب» برقم ' +
       esc(order.orderNumber) +
       " والجوال اللي كتبته.</p></div>" +
-      '<button class="shop-btn" id="d5Continue">متابعة التسوق</button>';
+      '<button class="shop-btn" id="d5SeeOrders">شوف طلباتي</button>' +
+      '<button class="shop-btn alt" id="d5Continue">متابعة التسوق</button>';
+    var see = document.getElementById("d5SeeOrders");
+    if (see) see.onclick = function () { if (window.__commerce) window.__commerce.open("track"); };
     var btn = document.getElementById("d5Continue");
     if (btn)
       btn.onclick = function () {
@@ -308,6 +312,7 @@
         }
         var order = res.data.order;
         lastOrder = order;
+        try { localStorage.setItem(PHONE_KEY, payload.customer.phone); } catch (e) {}
 
         /* keep the on-device history + admin tab working as before */
         var orders = readJson(ORDERS_KEY, []);
@@ -369,6 +374,192 @@
     },
     true
   );
+
+  /* ---------------- "طلباتي": the customer's own orders ---------------- */
+  function fmtDate(d) {
+    try {
+      return new Date(d).toLocaleString("ar-SA-u-nu-latn", { dateStyle: "short", timeStyle: "short" });
+    } catch (e) {
+      return String(d || "");
+    }
+  }
+
+  var STATUS_COLOR = {
+    delivered: "#A8E6A1",
+    cancelled: "#FFB1A1",
+    returned: "#FFB1A1",
+    out_for_delivery: "#9FD0FF",
+    assigned: "#9FD0FF",
+    confirmed: "#9FD0FF",
+    awaiting_confirm: "#E8C98F",
+    new: "#E8C98F"
+  };
+
+  function orderCard(o) {
+    var color = STATUS_COLOR[o.status] || "#E8C98F";
+    return (
+      '<div class="shop-card" data-order="' + esc(o.orderNumber) + '">' +
+      '<div class="shop-row"><b>' + esc(o.orderNumber) + '</b><span class="badge" style="color:' + color + '">' + esc(o.statusAr || o.status) + "</span></div>" +
+      '<div class="shop-muted">' + fmtDate(o.createdAt) + " · " + money(o.total) + (o.itemsCount ? " · " + o.itemsCount + " قطعة" : "") + "</div>" +
+      '<button class="shop-btn alt" data-details="' + esc(o.orderNumber) + '" style="margin-top:10px">تفاصيل</button>' +
+      "</div>"
+    );
+  }
+
+  function showDetails(body, orderNumber, phone) {
+    var card = body.querySelector('[data-order="' + orderNumber + '"]');
+    if (!card) return;
+    card.innerHTML = '<div class="shop-muted">جاري التحميل…</div>';
+    fetch(BASE + "/api/orders/track?orderNumber=" + encodeURIComponent(orderNumber) + "&phone=" + encodeURIComponent(phone))
+      .then(function (r) {
+        return r.json().then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        if (!res.ok || !res.data.order) {
+          card.innerHTML = '<div class="shop-muted">' + esc((res.data.error && res.data.error.message) || "تعذر تحميل الطلب") + "</div>";
+          return;
+        }
+        var o = res.data.order;
+        var rows = o.items
+          .map(function (i) {
+            return "<tr><td>" + esc(i.name) + (i.size ? " (" + esc(i.size) + ")" : "") + "</td><td>" + i.qty + "</td><td>" + money(i.price * i.qty) + "</td></tr>";
+          })
+          .join("");
+        var steps = (o.timeline || [])
+          .map(function (t) {
+            return "<li style='padding:4px 0;border-bottom:1px dashed rgba(223,185,124,.18)'>" + fmtDate(t.at) + " — " + esc(t.status) + "</li>";
+          })
+          .join("");
+        card.innerHTML =
+          '<div class="shop-row"><b>' + esc(o.orderNumber) + '</b><span class="badge" style="color:' + (STATUS_COLOR[o.status] || "#E8C98F") + '">' + esc(o.statusAr) + "</span></div>" +
+          '<div class="shop-muted">' + esc(o.customer.city) + " · " + fmtDate(o.createdAt) + "</div>" +
+          '<table class="shop-t"><tr><th>المنتج</th><th>الكمية</th><th>السعر</th></tr>' + rows + "</table>" +
+          '<div class="tot"><div><span>الشحن</span><span>' + money(o.shippingCost) + "</span></div>" +
+          "<div><span>الضريبة</span><span>" + money(o.vat) + '</span></div><div class="grand"><span>الإجمالي</span><span>' + money(o.total) + "</span></div></div>" +
+          '<div class="shop-muted" style="margin-top:8px">مسار الطلب:</div><ul style="list-style:none;padding:0;margin:6px 0 0;font-size:12.5px">' + steps + "</ul>" +
+          '<button class="shop-btn alt" data-back="' + esc(o.orderNumber) + '">رجوع للقائمة</button>';
+        var back = card.querySelector("[data-back]");
+        if (back)
+          back.onclick = function () {
+            window.__d5MyOrders(body);
+          };
+      })
+      .catch(function () {
+        card.innerHTML = '<div class="shop-muted">مفيش اتصال بالسيرفر.</div>';
+      });
+  }
+
+  function wireCards(body, phone) {
+    var nodes = body.querySelectorAll("[data-details]");
+    for (var i = 0; i < nodes.length; i++) {
+      (function (b) {
+        b.onclick = function () {
+          showDetails(body, b.getAttribute("data-details"), phone);
+        };
+      })(nodes[i]);
+    }
+  }
+
+  function askPhone(body) {
+    body.innerHTML =
+      '<div class="shop-card"><h3 style="color:#f0d9a8;margin-top:0">طلباتي</h3>' +
+      '<p class="shop-muted">اكتب رقم الجوال اللي طلبت بيه، ونعرضلك طلباتك.</p>' +
+      '<label class="shop-l">رقم الجوال *</label><input class="shop-in" id="d5PhoneIn" inputmode="tel" placeholder="05xxxxxxxx">' +
+      '<div id="d5PhoneErr" class="shop-muted" style="color:#FFB1A1"></div>' +
+      '<button class="shop-btn" id="d5PhoneGo">اعرض طلباتي</button></div>';
+    body.querySelector("#d5PhoneGo").onclick = function () {
+      var v = (body.querySelector("#d5PhoneIn").value || "").trim();
+      if (!v) {
+        body.querySelector("#d5PhoneErr").textContent = "اكتب رقم الجوال";
+        return;
+      }
+      try {
+        localStorage.setItem(PHONE_KEY, v);
+      } catch (e) {}
+      window.__d5MyOrders(body);
+    };
+  }
+
+  window.__d5MyOrders = function (body) {
+    var phone = savedPhone();
+    if (!phone) return askPhone(body);
+    body.innerHTML = '<div class="shop-card shop-muted">جاري تحميل طلباتك…</div>';
+    fetch(BASE + "/api/orders/mine?phone=" + encodeURIComponent(phone))
+      .then(function (r) {
+        return r.json().then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        if (!res.ok) {
+          body.innerHTML =
+            '<div class="shop-card"><p class="shop-muted">' + esc((res.data.error && res.data.error.message) || "تعذر تحميل الطلبات") + "</p>" +
+            '<button class="shop-btn alt" id="d5RetryPhone">جرّب رقم تاني</button></div>';
+          body.querySelector("#d5RetryPhone").onclick = function () {
+            try {
+              localStorage.removeItem(PHONE_KEY);
+            } catch (e) {}
+            askPhone(body);
+          };
+          return;
+        }
+        var orders = res.data.orders || [];
+        var head =
+          '<div class="shop-card"><div class="shop-row"><h3 style="margin:0;color:#f0d9a8">طلباتي</h3>' +
+          '<button class="del" id="d5ChangePhone">تغيير الجوال</button></div>' +
+          '<div class="shop-muted">الجوال: ' + esc(phone) + " · " + orders.length + " طلب</div></div>";
+        var list = orders.length
+          ? orders.map(orderCard).join("")
+          : '<div class="shop-card shop-muted">مفيش طلبات على الرقم ده لحد الآن.</div>';
+        body.innerHTML = head + list;
+        body.querySelector("#d5ChangePhone").onclick = function () {
+          try {
+            localStorage.removeItem(PHONE_KEY);
+          } catch (e) {}
+          askPhone(body);
+        };
+        wireCards(body, phone);
+      })
+      .catch(function () {
+        body.innerHTML = '<div class="shop-card shop-muted">مفيش اتصال بالسيرفر. جرّب تاني.</div>';
+      });
+  };
+
+  function savedPhone() {
+    try {
+      return localStorage.getItem(PHONE_KEY) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /* top button next to the cart */
+  function addMyOrdersButton() {
+    if (document.getElementById("d5OrdersBtn")) return;
+    var btn = document.createElement("button");
+    btn.id = "d5OrdersBtn";
+    btn.type = "button";
+    btn.textContent = "طلباتي";
+    btn.style.cssText =
+      "position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:40;border:none;" +
+      "background:linear-gradient(160deg,rgba(38,29,18,.92),rgba(14,11,7,.94));color:#FAF1DF;padding:11px 16px;" +
+      "font:700 14px system-ui;cursor:pointer;" +
+      "clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);" +
+      "box-shadow:inset 0 0 0 1px rgba(223,185,124,.45),0 0 18px rgba(245,200,120,.18)";
+    btn.onclick = function () {
+      if (window.__commerce) window.__commerce.open("track");
+    };
+    document.body.appendChild(btn);
+    if (window.matchMedia && window.matchMedia("(max-width:640px)").matches) {
+      btn.style.top = "auto";
+      btn.style.bottom = "calc(18px + env(safe-area-inset-bottom))";
+      btn.style.left = "16px";
+      btn.style.minHeight = "52px";
+    }
+  }
+  addMyOrdersButton();
 
   window.__d5 = { track: track, sessionId: sessionId, apiBase: BASE, get lastOrder() { return lastOrder; } };
   syncProducts();
