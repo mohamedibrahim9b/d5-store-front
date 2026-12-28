@@ -210,6 +210,22 @@
       };
   }
 
+  /* a calm one-line note: orders are tied to the phone number */
+  var PHONE_NOTE = "طلباتك مرتبطة برقم الجوال، فلو غيّرت الرقم هتبدأ من جديد ومش هتلاقي طلباتك القديمة.";
+  function addPhoneNote() {
+    var form = document.getElementById("coForm");
+    if (!form || form.dataset.phoneNote === "1") return;
+    var phone = form.querySelector('[name="phone"]');
+    if (!phone) return;
+    form.dataset.phoneNote = "1";
+    var note = document.createElement("div");
+    note.className = "shop-muted";
+    note.style.cssText = "margin:-6px 0 10px;font-size:11.5px;line-height:1.6";
+    note.textContent = PHONE_NOTE;
+    phone.parentNode.insertBefore(note, phone.nextSibling);
+  }
+  new MutationObserver(addPhoneNote).observe(document.body, { childList: true, subtree: true });
+
   function clearFieldErrors(form) {
     form.querySelectorAll(".d5-err").forEach(function (n) { n.remove(); });
     form.querySelectorAll(".shop-in").forEach(function (n) { n.style.borderColor = ""; });
@@ -478,6 +494,7 @@
       '<div class="shop-card"><h3 style="color:#f0d9a8;margin-top:0">طلباتي</h3>' +
       '<p class="shop-muted">اكتب رقم الجوال اللي طلبت بيه، ونعرضلك طلباتك.</p>' +
       '<label class="shop-l">رقم الجوال *</label><input class="shop-in" id="d5PhoneIn" inputmode="tel" placeholder="05xxxxxxxx">' +
+      '<div class="shop-muted" style="margin:-6px 0 10px;font-size:11.5px;line-height:1.6">' + PHONE_NOTE + "</div>" +
       '<div id="d5PhoneErr" class="shop-muted" style="color:#FFB1A1"></div>' +
       '<button class="shop-btn" id="d5PhoneGo">اعرض طلباتي</button></div>';
     body.querySelector("#d5PhoneGo").onclick = function () {
