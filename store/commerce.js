@@ -5,10 +5,27 @@ function read(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){re
 function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
 var cart=read(LS.cart,[]), orders=read(LS.orders,[]), stockOv=read(LS.stock,{}), priceOv=read(LS.prices,{});
 var discount=0, shipId="standard", view="cart", lastOrder=null;
+var couponCode="", srvTotals=null, quoteSeq=0;
 function prod(name){var p=(C.products||{})[name]||{price:0,stock:0,desc:"",sku:name};return{name:name,price:priceOv[name]!=null?priceOv[name]:p.price,oldPrice:p.oldPrice,stock:stockOv[name]!=null?stockOv[name]:p.stock,desc:p.desc,sku:p.sku}}
 function money(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(C.currency||"ر.س")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function totals(){var sub=cart.reduce(function(s,i){return s+i.price*i.qty},0);var disc=sub*discount;var ship=(C.shipping||[]).find(function(x){return x.id===shipId});var shipping=cart.length&&ship?ship.price:0;var tax=(sub-disc)*(C.taxRate||0);return{sub:sub,disc:disc,shipping:shipping,tax:tax,total:sub-disc+shipping+tax,shipName:ship?ship.name:""}}
+function totals(){
+ /* الأرقام المعروضة هي أرقام السيرفر؛ الحساب المحلي بس شاشة مؤقتة لحد ما الرد يوصل */
+ if(srvTotals)return{sub:srvTotals.subtotal,disc:srvTotals.discount,shipping:srvTotals.shippingCost,tax:srvTotals.vat,total:srvTotals.total,shipName:srvTotals.shippingName||"",server:true};
+ var sub=cart.reduce(function(s,i){return s+i.price*i.qty},0);var disc=sub*discount;var ship=(C.shipping||[]).find(function(x){return x.id===shipId});var shipping=cart.length&&ship?ship.price:0;var tax=(sub-disc)*(C.taxRate||0);return{sub:sub,disc:disc,shipping:shipping,tax:tax,total:sub-disc+shipping+tax,shipName:ship?ship.name:""}}
+function requestQuote(cb){
+ srvTotals=null;
+ if(!window.__d5Quote||!cart.length){if(cb)cb(null);return}
+ var seq=++quoteSeq;
+ var items=cart.map(function(i){var p=(C.products||{})[i.name]||{};return{sku:p.sku||i.sku||i.name,qty:i.qty,size:i.size||"",color:i.color||""}});
+ window.__d5Quote(items,couponCode,shipId).then(function(res){
+  if(seq!==quoteSeq)return;
+  srvTotals=res&&res.totals?res.totals:null;
+  if(srvTotals)discount=srvTotals.subtotal?srvTotals.discount/srvTotals.subtotal:0;
+  if(ov.classList.contains("open"))render();
+  if(cb)cb(srvTotals);
+ });
+}
 var css=document.createElement("style");css.textContent=`
 /* ===== COMMERCE HUD — same futuristic obsidian/gold tech style as loader + inspect dial ===== */
 :root{--hud-gold:#E8C98F;--hud-gold2:#C49B58;--hud-line:rgba(223,185,124,.45);--hud-ink:#FFFBF2;--hud-muted:#C9B995;
@@ -133,7 +150,7 @@ var ov=document.createElement("div");ov.id="shopOverlay";ov.innerHTML='<div id="
 var body=ov.querySelector("#shopBody"),tabs=ov.querySelector("#shopTabs"),title=ov.querySelector("#shopTitle");
 function count(){return cart.reduce(function(s,i){return s+i.qty},0)}
 function paintBtn(){btn.innerHTML='<span class="ring">'+count()+'</span> سلة الشراء' }
-function open(v){view=v||view;ov.classList.add("open");render()}
+function open(v){view=v||view;ov.classList.add("open");requestQuote();render()}
 function close(){ov.classList.remove("open")}
 btn.onclick=function(){open("cart")};ov.querySelector("#shopClose").onclick=close;
 ov.addEventListener("click",function(e){if(e.target===ov)close()});
@@ -148,14 +165,17 @@ function render(){
  if(render._v!==view){body.scrollTop=0;render._v=view}
  paintBtn();
 }
-function totalsHtml(){var t=totals();return '<div class="shop-card tot"><div><span>المجموع الفرعي</span><span>'+money(t.sub)+'</span></div>'+(t.disc?'<div><span>الخصم</span><span>-'+money(t.disc)+'</span></div>':"")+'<div><span>الشحن</span><span>'+money(t.shipping)+'</span></div><div><span>الضريبة ('+Math.round((C.taxRate||0)*100)+'٪)</span><span>'+money(t.tax)+'</span></div><div class="grand"><span>الإجمالي</span><span>'+money(t.total)+'</span></div></div>'}
+function totalsHtml(){
+ if(window.__d5Ready===false)return '<div class="shop-card tot"><div class="shop-muted">جاري تحميل الأسعار…</div></div>';
+ if(window.__d5Ready===true&&!Object.keys(C.products||{}).length)return '<div class="shop-card tot"><div class="shop-muted">تعذّر تحميل المنتجات — حدّث الصفحة.</div></div>';
+ var t=totals();return '<div class="shop-card tot"><div><span>المجموع الفرعي</span><span>'+money(t.sub)+'</span></div>'+(t.disc?'<div><span>الخصم</span><span>-'+money(t.disc)+'</span></div>':"")+'<div><span>الشحن</span><span>'+money(t.shipping)+'</span></div><div><span>الضريبة ('+Math.round((C.taxRate||0)*100)+'٪)</span><span>'+money(t.tax)+'</span></div><div class="grand"><span>الإجمالي</span><span>'+money(t.total)+'</span></div></div>'}
 function vCart(){
  if(!cart.length){body.innerHTML='<div class="shop-card" style="text-align:center;padding:34px 16px"><div class="shop-ringbig">◍</div><p>سلتك فاضية لسه.</p><p class="shop-muted">قرّب من أي منتج واضغط عليه، اختار اللون والمقاس، وبعدين «أضف للسلة».</p></div>';return}
  body.innerHTML=cart.map(function(i,idx){return '<div class="shop-card"><div class="shop-row"><div><b>'+esc(i.name)+'</b><div class="shop-muted">'+esc(i.sku||"")+(i.size?" · مقاس "+esc(i.size):"")+(i.colorName?" · "+esc(i.colorName):"")+'</div><div class="shop-gold">'+money(i.price)+'</div></div><div style="text-align:left"><div class="qty"><button data-a="dec" data-i="'+idx+'">−</button><b>'+i.qty+'</b><button data-a="inc" data-i="'+idx+'">+</button></div><div style="margin-top:8px"><button class="del" data-a="del" data-i="'+idx+'">حذف</button></div></div></div></div>'}).join("")
- +'<div class="shop-card"><label class="shop-l">كود الخصم (جرّب WELCOME10)</label><div class="shop-row"><input class="shop-in" id="coupon" style="margin:0" placeholder="WELCOME10"><button class="shop-btn alt" id="applyCoupon" style="width:auto;margin:0;padding:11px 18px">تطبيق</button></div><div class="shop-muted" id="couponMsg">'+(discount?"تم تطبيق خصم "+Math.round(discount*100)+"٪":"")+'</div></div>'
+ +'<div class="shop-card"><label class="shop-l">كود الخصم</label><div class="shop-row"><input class="shop-in" id="coupon" style="margin:0" placeholder="WELCOME10"><button class="shop-btn alt" id="applyCoupon" style="width:auto;margin:0;padding:11px 18px">تطبيق</button></div><div class="shop-muted" id="couponMsg">'+(discount?"تم تطبيق خصم "+Math.round(discount*100)+"٪":"")+'</div></div>'
  +totalsHtml()+'<button class="shop-btn" id="goCheckout">إتمام الطلب ←</button><button class="shop-btn alt" id="continueShop">متابعة التسوق</button>';
- body.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(b.dataset.a==="del")cart.splice(i,1);else if(b.dataset.a==="inc")cart[i].qty=Math.min(prod(cart[i].name).stock||99,cart[i].qty+1);else{cart[i].qty--;if(cart[i].qty<1)cart.splice(i,1)}save(LS.cart,cart);render()}});
- body.querySelector("#applyCoupon").onclick=function(){var code=body.querySelector("#coupon").value.trim().toUpperCase();discount=(C.discounts||{})[code]||0;render();if(!discount)body.querySelector("#couponMsg").textContent="الكود غير صحيح";};
+ body.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(b.dataset.a==="del")cart.splice(i,1);else if(b.dataset.a==="inc")cart[i].qty=Math.min(prod(cart[i].name).stock||99,cart[i].qty+1);else{cart[i].qty--;if(cart[i].qty<1)cart.splice(i,1)}save(LS.cart,cart);render();requestQuote()}});
+ body.querySelector("#applyCoupon").onclick=function(){couponCode=body.querySelector("#coupon").value.trim().toUpperCase();discount=0;render();requestQuote(function(t){var m=body.querySelector("#couponMsg");if(m)m.textContent=(t&&t.discount>0)?"تم تطبيق خصم "+Math.round((t.discount/t.subtotal)*100)+"٪":"الكود غير صحيح"});};
  body.querySelector("#goCheckout").onclick=function(){view="checkout";render()};
  body.querySelector("#continueShop").onclick=close;
 }
@@ -164,7 +184,7 @@ function vCheckout(){
  body.innerHTML='<form id="coForm"><div class="shop-card"><h3 style="margin-top:0;color:#f0d9a8">بيانات العميل والتوصيل</h3>'
  +'<label class="shop-l">الاسم الكامل *</label><input class="shop-in" name="name" placeholder="مثال: محمد أحمد">'
  +'<label class="shop-l">رقم الجوال *</label><input class="shop-in" name="phone" inputmode="tel" placeholder="05xxxxxxxx">'
- +'<label class="shop-l">المدينة *</label><select class="shop-in" name="city">'+["الرياض","جدة","مكة المكرمة","المدينة المنورة","الدمام","الخبر","الظهران","بريدة","أبها","تبوك","الطائف","حائل","جيزان","نجران","ينبع","الجبيل","الأحساء","خميس مشيط"].map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join("")+'<option value="أخرى">أخرى</option></select>'
+ +'<label class="shop-l">المدينة *</label><select class="shop-in" name="city">'+((C.cities&&C.cities.length)?C.cities:["الرياض","جدة","مكة المكرمة","المدينة المنورة","الدمام","الخبر","الظهران","بريدة","أبها","تبوك","الطائف","حائل","جيزان","نجران","ينبع","الجبيل","الأحساء","خميس مشيط"]).map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join("")+'<option value="أخرى">أخرى</option></select>'
  +'<div id="cityOtherWrap" style="display:none"><label class="shop-l">اسم المدينة *</label><input class="shop-in" name="cityOther" placeholder="اكتب اسم المدينة"></div>'
  +'<label class="shop-l">العنوان *</label><input class="shop-in" name="address" placeholder="الحي، الشارع، رقم المبنى">'
  +'<label class="shop-l">ملاحظات</label><input class="shop-in" name="notes" placeholder="اختياري"></div>'
@@ -174,7 +194,7 @@ function vCheckout(){
  +'<label class="shop-radio"><input type="radio" name="pay" value="cod" checked><span><b>الدفع عند الاستلام</b><br><span class="shop-muted">ادفع كاش أو بالشبكة عند وصول الطلب</span></span></label>'
  +'</div>'
  +totalsHtml()+'<button class="shop-btn" type="submit">تأكيد الطلب</button></form>';
- body.querySelectorAll('input[name=ship]').forEach(function(r){r.onchange=function(){shipId=r.value;var y=body.scrollTop;render();body.scrollTop=y}});
+ body.querySelectorAll('input[name=ship]').forEach(function(r){r.onchange=function(){shipId=r.value;var y=body.scrollTop;requestQuote();render();body.scrollTop=y}});
  body.querySelector("#coForm").onsubmit=function(e){e.preventDefault();placeOrder(new FormData(e.target))};
 }
 function placeOrder(f){
@@ -244,5 +264,6 @@ try{var q=new URLSearchParams(location.search);
  if(q.get("demo")==="1"&&!cart.length){cart=[{key:"demo1",name:"حذاء أبيض جلد",sku:"SH-SN-WHT",price:499,qty:1,size:"42",colorName:"أبيض"},{key:"demo2",name:"شنطة جلد سوداء",sku:"BG-HB-BLK",price:899,qty:1,size:"قياس موحد",colorName:"أسود"}];save(LS.cart,cart);paintBtn()}
  if(q.get("shop"))setTimeout(function(){open(q.get("shop"))},600);
 }catch(e){}
+document.addEventListener("d5:ready",function(){srvTotals=null;if(ov.classList.contains("open")){requestQuote();render()}});
 window.__commerce={open:open,get cart(){return cart},get orders(){return orders}};
 })();

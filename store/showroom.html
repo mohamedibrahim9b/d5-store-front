@@ -7595,24 +7595,63 @@ var __PRODUCT_DEFS=[
    maximised. Total 120 instances. The sub-slot is passed directly to loadOne
    (slot lookup by id is only the fallback). */
 var __PRODUCT_LIST=[];
-(function(){
-  var subs=["a","b","c"];
+/* كل سلوت في القاعة بيتقسم ٣ (شمال/وسط/يمين) — دي الأماكن اللي المنتجات بتقعد فيها */
+var __SR_SUBS=(function(){
+  var subs=["a","b","c"], out=[];
   (window.SHOWROOM_PRODUCT_SLOTS||[]).forEach(function(slot,i){
     var subW=slot.maxWidth/3;
     for(var j=0;j<3;j++){
-      var n=3*i+j;
-      var def=__PRODUCT_DEFS[n%__PRODUCT_DEFS.length];
-      var subSlot={id:slot.id+"-"+subs[j], bayIndex:slot.bayIndex, side:slot.side, shelfLevel:slot.shelfLevel,
+      out.push({id:slot.id+"-"+subs[j], bayIndex:slot.bayIndex, side:slot.side, shelfLevel:slot.shelfLevel,
         position:{x:slot.position.x, y:slot.position.y, z:slot.position.z+(j-1)*subW},
-        rotationY:slot.rotationY, maxWidth:subW, maxHeight:slot.maxHeight, maxDepth:slot.maxDepth};
-      __PRODUCT_LIST.push({id:"P"+("00"+(n+1)).slice(-3)+"-"+def.key, slotId:subSlot.id, slot:subSlot, url:def.url, hdUrl:def.hdUrl, name:def.name});
+        rotationY:slot.rotationY, maxWidth:subW, maxHeight:slot.maxHeight, maxDepth:slot.maxDepth});
     }
   });
+  return out;
 })();
+function __srFill(defs){
+  __PRODUCT_LIST.length=0;
+  if(!defs.length) return;
+  for(var k=0;k<__SR_SUBS.length;k++){
+    var def=defs[k%defs.length], sl=__SR_SUBS[k];
+    __PRODUCT_LIST.push({id:"P"+("00"+(k+1)).slice(-3)+"-"+def.key, slotId:sl.id, slot:sl, url:def.url, hdUrl:def.hdUrl, name:def.name});
+  }
+}
+__srFill(__PRODUCT_DEFS);
+/* المعرض بيقرا المنتجات من الـAPI: كل منتج بياخد سلوت (product.slot من ١ لعدد الأماكن)
+   أو أول مكان فاضي، والباقي بيتوزع بالتساوي عشان القاعة تفضل مليانة. */
+window.__srBuildFromApi=function(products){
+  if(!products||!products.length) return false;
+  var placed=[];
+  products.forEach(function(p){
+    var def=null;
+    for(var i=0;i<__PRODUCT_DEFS.length;i++){ if(__PRODUCT_DEFS[i].name===p.nameAr){ def=__PRODUCT_DEFS[i]; break; } }
+    if(!def && p.glbPath) def={key:p.sku, name:p.nameAr, url:p.glbPath, hdUrl:p.glbPath};
+    if(!def) return; /* منتج من غير موديل 3D: بيتعرض في المتجر بس */
+    placed.push({def:def, slot:Number(p.slot)||0});
+  });
+  if(!placed.length) return false;
+  var taken={}, spots=new Array(__SR_SUBS.length), rest=[];
+  placed.forEach(function(it){
+    var idx=(it.slot>0&&it.slot<=__SR_SUBS.length)?it.slot-1:-1;
+    if(idx>=0&&!taken[idx]){ taken[idx]=true; spots[idx]=it; } else rest.push(it);
+  });
+  var r=0;
+  for(var k=0;k<spots.length;k++){ if(!spots[k]) spots[k]=rest[r++]||placed[(k)%placed.length]; }
+  __PRODUCT_LIST.length=0;
+  for(var n=0;n<__SR_SUBS.length;n++){
+    var it=spots[n], sl=__SR_SUBS[n];
+    __PRODUCT_LIST.push({id:"P"+("00"+(n+1)).slice(-3)+"-"+it.def.key, slotId:sl.id, slot:sl, url:it.def.url, hdUrl:it.def.hdUrl, name:it.def.name});
+  }
+  return true;
+};
 window.__PRODUCT_LIST=__PRODUCT_LIST;
 window.__PRODUCT_DEFS=__PRODUCT_DEFS;
 scene.executeWhenReady(function(){
-  window.ShowroomProductManager.loadProducts(__PRODUCT_LIST);
+  var boot=window.__d5Boot||Promise.resolve();
+  boot.then(function(){
+    try{ if(window.__srBuildFromApi&&window.__d5Products&&window.__d5Products.length) window.__srBuildFromApi(window.__d5Products); }catch(e){}
+    window.ShowroomProductManager.loadProducts(__PRODUCT_LIST);
+  });
 });
 
 /* far-tap hint: product tapped from beyond the 3m rule -> tell the
@@ -7955,8 +7994,9 @@ if (new URLSearchParams(location.search).get('perf') === '1') {
 </script>
 <script src="guide.js"></script>
 <script src="commerce-config.js"></script>
-<script src="commerce.js"></script>
 <script src="d5-config.js"></script>
+<script src="d5-boot.js"></script>
+<script src="commerce.js"></script>
 <script src="d5-order.js"></script>
 <script src="common/footsteps.js"></script>
 <!-- D5 logo removed inside showroom 2026-12-27: logo outside/hall only -->
