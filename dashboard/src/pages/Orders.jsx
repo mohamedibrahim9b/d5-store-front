@@ -77,7 +77,7 @@ export default function Orders() {
           <p className="muted">{data.total} أوردر</p>
           <table>
             <thead>
-              <tr><th>الطلب</th><th>العميل</th><th>المدينة</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr>
+              <tr><th>الطلب</th><th>العميل</th><th>المدينة</th><th>المندوب</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr>
             </thead>
             <tbody>
               {data.orders.map((o) => (
@@ -85,12 +85,13 @@ export default function Orders() {
                   <td>{o.orderNumber}</td>
                   <td>{o.customer.name}<br /><span className="muted">{o.customer.phone}</span></td>
                   <td>{o.customer.city}</td>
+                  <td>{o.agentId && o.agentId.name ? o.agentId.name : <span className="muted">—</span>}</td>
                   <td>{money(o.total)}</td>
                   <td><span className={'badge ' + (STATUS_TONE[o.status] || '')}>{STATUS_AR[o.status]}</span></td>
                   <td className="muted">{dateTime(o.createdAt)}</td>
                 </tr>
               ))}
-              {!data.orders.length && (<tr><td colSpan={6} className="muted">مفيش أوردرات بالفلتر ده.</td></tr>)}
+              {!data.orders.length && (<tr><td colSpan={7} className="muted">مفيش أوردرات بالفلتر ده.</td></tr>)}
             </tbody>
           </table>
         </div>
