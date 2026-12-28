@@ -159,9 +159,19 @@ var ov=document.createElement("div");ov.id="shopOverlay";ov.innerHTML='<div id="
 var body=ov.querySelector("#shopBody"),tabs=ov.querySelector("#shopTabs"),title=ov.querySelector("#shopTitle");
 function count(){return cart.reduce(function(s,i){return s+i.qty},0)}
 function paintBtn(){btn.innerHTML='<span class="ring">'+count()+'</span> سلة الشراء' }
+var __shopHidden=[];
 function notifyParentShop(open){
- /* زرار «طلباتي» العايم مبيظهرش تحت بانل المتجر */
- try{ var fb=document.getElementById("d5OrdersBtn"); if(fb) fb.style.display = open ? "none" : ""; }catch(e){}
+ /* بانل المتجر بيغطي القاعة، فالازرار العايمة بتاعت القاعة متتشافش من وراه */
+ var ids=["shopBtn","d5OrdersBtn","basketToggleWrap","guideHelp"];
+ try{
+  if(open){
+   __shopHidden=[];
+   ids.forEach(function(id){var e=document.getElementById(id); if(e&&getComputedStyle(e).display!=="none"){__shopHidden.push([e,e.style.display]);e.style.display="none";}});
+  }else{
+   __shopHidden.forEach(function(p){try{p[0].style.display=p[1]}catch(e){}});
+   __shopHidden=[];
+  }
+ }catch(e){}
  try{ if(window.parent&&window.parent!==window) window.parent.postMessage({type:"shop-state",open:!!open},"*"); }catch(e){}
 }
 function open(v){view=v||view;ov.classList.add("open");requestQuote();render._v=null;body.scrollTop=0;render();notifyParentShop(true)}
