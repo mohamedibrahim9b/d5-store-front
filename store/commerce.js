@@ -159,11 +159,14 @@ var ov=document.createElement("div");ov.id="shopOverlay";ov.innerHTML='<div id="
 var body=ov.querySelector("#shopBody"),tabs=ov.querySelector("#shopTabs"),title=ov.querySelector("#shopTitle");
 function count(){return cart.reduce(function(s,i){return s+i.qty},0)}
 function paintBtn(){btn.innerHTML='<span class="ring">'+count()+'</span> سلة الشراء' }
-function open(v){view=v||view;ov.classList.add("open");requestQuote();render._v=null;body.scrollTop=0;render()}
-function close(){ov.classList.remove("open")}
+function notifyParentShop(open){
+ try{ if(window.parent&&window.parent!==window) window.parent.postMessage({type:"shop-state",open:!!open},"*"); }catch(e){}
+}
+function open(v){view=v||view;ov.classList.add("open");requestQuote();render._v=null;body.scrollTop=0;render();notifyParentShop(true)}
+function close(){ov.classList.remove("open");notifyParentShop(false)}
 btn.onclick=function(){open("cart")};ov.querySelector("#shopClose").onclick=close;
 ov.addEventListener("click",function(e){if(e.target===ov)close()});
-var TABS=[["cart","السلة"],["checkout","إتمام الطلب"],["track","طلباتي"]];
+var TABS=[["cart","السلة"],["checkout","إتمام الطلب"]];
 function render(){
  tabs.innerHTML=TABS.map(function(t){return '<button data-v="'+t[0]+'" class="'+(view===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("");
  tabs.querySelectorAll("button").forEach(function(b){b.onclick=function(){view=b.dataset.v;render();body.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}}});

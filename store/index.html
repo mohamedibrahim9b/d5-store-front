@@ -3518,11 +3518,22 @@ window.__hallEngine = engine;
     return true;
   };
   document.getElementById('showroom-back').addEventListener('click', () => window.__exitShowroom());
-  /* Inspect open: hide the return-to-hall button entirely (user order) */
+  /* "رجوع للقاعة" ممنوع يظهر فوق صفحات المتجر (السلة/إتمام الطلب/طلباتي)
+     ولا فوق كارت المنتج. القاعة بتاعتها فيها الرجوع بتاعها. */
+  let __inspectOpen = false, __shopOpen = false;
+  const syncBack = () => {
+    const el = document.getElementById('showroom-back');
+    if (el) el.style.display = (__inspectOpen || __shopOpen) ? 'none' : '';
+  };
   window.addEventListener('message', (e) => {
-    if(e.data && e.data.type === 'inspect-state'){
-      document.getElementById('showroom-back').style.display = e.data.open ? 'none' : '';
+    if(!e.data) return;
+    if(e.data.type === 'inspect-state'){
+      __inspectOpen = !!e.data.open;
+      syncBack();
       document.body.classList.toggle('inspect-open', !!e.data.open); /* MEMFIX-STAGED */
+    } else if(e.data.type === 'shop-state'){
+      __shopOpen = !!e.data.open;
+      syncBack();
     }
   });
   window.__onEnterSection = i => window.__enterShowroom(i);
