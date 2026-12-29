@@ -194,9 +194,9 @@
       "</span></div></div></div>" +
       '<div class="shop-card"><div class="shop-row"><b>تتبع الطلب</b><span class="badge">' +
       esc(order.statusAr || "") +
-      '</span></div><p class="shop-muted">تقدر تتابع الطلب من تاب «تتبع طلب» برقم ' +
+      '</span></div><p class="shop-muted">طلبك محفوظ برقم ' +
       esc(order.orderNumber) +
-      " والجوال اللي كتبته.</p></div>" +
+      ' على الجوال اللي كتبته. تقدر تشوفه وتتابعه في أي وقت من زرار «طلباتي» جوه القاعة.</p></div>' +
       '<button class="shop-btn" id="d5SeeOrders">شوف طلباتي</button>' +
       '<button class="shop-btn alt" id="d5Continue">متابعة التسوق</button>';
     var see = document.getElementById("d5SeeOrders");
